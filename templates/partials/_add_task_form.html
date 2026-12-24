@@ -1,0 +1,54 @@
+<!-- ADD TASK FORM -->
+<section class="add-section" id="addTaskForm" hidden>
+
+    <div class="form-heading">
+
+        <div>
+            <h2>Create a new task</h2>
+            <p>Fill in the details below.</p>
+        </div>
+
+        <button
+            type="button"
+            class="close-button"
+            onclick="toggleForm()"
+            aria-label="Close form">
+            ✕
+        </button>
+
+    </div>
+
+    <form action="/add" method="POST">
+
+        <label for="title">Task title</label>
+
+        <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="What needs to be done?"
+            required
+        >
+
+        <label for="description">Description</label>
+
+        <textarea
+            id="description"
+            name="description"
+            placeholder="Add some details..."></textarea>
+
+        <label for="priority">Priority</label>
+
+        <select name="priority" id="priority">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <button type="submit" class="submit-button">
+            Create Task
+        </button>
+
+    </form>
+
+</section>

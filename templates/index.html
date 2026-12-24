@@ -1,357 +1,138 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>TaskFlow | Smart Task Manager</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
 </head>
 
 <body>
 
-<div class="dashboard">
+    <div class="dashboard">
 
-    <!-- TOP NAVIGATION -->
-    <header class="topbar">
+        <!-- HEADER -->
+        <header class="topbar">
 
-        <div class="brand">
-            <div class="brand-icon">✓</div>
-            <span>TaskFlow</span>
-        </div>
+            <div class="brand">
+                <div class="brand-icon">✓</div>
+                <span>TaskFlow</span>
+            </div>
 
-        <div class="topbar-right">
-            <span class="workspace-label">My Workspace</span>
+            <div class="topbar-right">
+                <span class="workspace-label">My Workspace</span>
 
-            <button class="add-button" onclick="toggleForm()">
-                <span id="buttonIcon">+</span>
-                <span id="buttonText">Add Task</span>
-            </button>
-        </div>
+                <button
+                    type="button"
+                    class="add-button"
+                    id="toggleFormButton"
+                    onclick="toggleForm()"
+                    aria-expanded="false"
+                    aria-controls="addTaskForm">
 
-    </header>
+                    <span id="buttonIcon">+</span>
+                    <span id="buttonText">Add Task</span>
 
+                </button>
+            </div>
 
-    <!-- PAGE INTRODUCTION -->
-    <section class="page-heading">
-
-        <div>
-            <h1>My Tasks</h1>
-            <p>Organize your work and keep moving forward.</p>
-        </div>
-
-        <div class="task-count">
-            {{ columns["To Do"]|length
-             + columns["In Progress"]|length
-             + columns["Done"]|length }} tasks
-        </div>
-
-    </section>
+        </header>
 
 
-    <!-- ADD TASK FORM -->
-    <section class="add-section" id="addTaskForm" hidden>
+        <!-- PAGE HEADING -->
+        {% set total_tasks =
+            columns["To Do"]|length
+            + columns["In Progress"]|length
+            + columns["Done"]|length
+        %}
 
-        <div class="form-heading">
+        <section class="page-heading">
+
             <div>
-                <h2>Create a new task</h2>
-                <p>Fill in the details below.</p>
+                <h1>My Tasks</h1>
+                <p>Organize your work and keep moving forward.</p>
             </div>
 
-            <button type="button"
-                    class="close-button"
-                    onclick="toggleForm()">
-                ✕
-            </button>
-        </div>
-
-        <form action="/add" method="POST">
-
-            <label for="title">Task title</label>
-            <input
-                type="text"
-                id="title"
-                name="title"
-                placeholder="What needs to be done?"
-                required
-            >
-
-            <label for="description">Description</label>
-            <textarea
-                id="description"
-                name="description"
-                placeholder="Add some details..."
-            ></textarea>
-
-            <label for="priority">Priority</label>
-            <select name="priority" id="priority">
-                <option value="High">High</option>
-                <option value="Medium" selected>Medium</option>
-                <option value="Low">Low</option>
-            </select>
-
-            <button type="submit" class="submit-button">
-                Create Task
-            </button>
-
-        </form>
-
-    </section>
-
-
-    <!-- KANBAN BOARD -->
-    <main class="board">
-
-        <!-- TO DO COLUMN -->
-        <section class="column">
-
-            <div class="column-heading">
-                <div class="column-title">
-                    <span class="column-dot todo-dot"></span>
-                    <h2>To Do</h2>
-                </div>
-
-                <span class="column-count">
-                    {{ columns["To Do"]|length }}
-                </span>
+            <div class="task-count">
+                {{ total_tasks }} tasks
             </div>
 
-            <div class="task-list">
-
-                {% for task in columns["To Do"] %}
-
-                    <article class="task-card blue-card">
-
-                        <div class="card-top">
-                            <h3>{{ task.title }}</h3>
-                        </div>
-
-                        <p class="task-description">
-                            {{ task.description or "No description added." }}
-                        </p>
-
-                        <div class="card-footer">
-
-                            <span class="priority {{ task.priority|lower }}">
-                                {{ task.priority }}
-                            </span>
-
-                            <div class="card-actions">
-
-                                <form action="/move/{{ task.id }}"
-                                      method="POST">
-                                    <button class="move-button"
-                                            type="submit"
-                                            title="Move to In Progress">
-                                        →
-                                    </button>
-                                </form>
-
-                                <form action="/delete/{{ task.id }}"
-                                      method="POST">
-                                    <button class="delete-button"
-                                            type="submit"
-                                            title="Delete task">
-                                        ✕
-                                    </button>
-                                </form>
-
-                            </div>
-
-                        </div>
-
-                    </article>
-
-                {% else %}
-
-                    <div class="empty-column">
-                        <span>＋</span>
-                        <p>No tasks yet</p>
-                    </div>
-
-                {% endfor %}
-
-            </div>
         </section>
 
 
-        <!-- IN PROGRESS COLUMN -->
-        <section class="column">
+        {% include "partials/_add_task_form.html" %}
 
-            <div class="column-heading">
-                <div class="column-title">
-                    <span class="column-dot progress-dot"></span>
-                    <h2>In Progress</h2>
-                </div>
 
-                <span class="column-count">
-                    {{ columns["In Progress"]|length }}
-                </span>
-            </div>
+        <!-- KANBAN BOARD -->
+        <main class="board">
 
-            <div class="task-list">
+            {% set column_settings = [
+                ("To Do", "blue-card", "todo-dot", "No tasks yet", "→"),
+                ("In Progress", "yellow-card", "progress-dot", "No tasks in progress", "→"),
+                ("Done", "green-card", "done-dot", "No completed tasks yet", "↶")
+            ] %}
 
-                {% for task in columns["In Progress"] %}
+            {% for status, card_class, dot_class, empty_message, move_icon in column_settings %}
 
-                    <article class="task-card yellow-card">
+                <section class="column">
 
-                        <div class="card-top">
-                            <h3>{{ task.title }}</h3>
+                    <!-- COLUMN HEADING -->
+                    <div class="column-heading">
+
+                        <div class="column-title">
+                            <span class="column-dot {{ dot_class }}"></span>
+                            <h2>{{ status }}</h2>
                         </div>
 
-                        <p class="task-description">
-                            {{ task.description or "No description added." }}
-                        </p>
+                        <span class="column-count">
+                            {{ columns[status]|length }}
+                        </span>
 
-                        <div class="card-footer">
-
-                            <span class="priority {{ task.priority|lower }}">
-                                {{ task.priority }}
-                            </span>
-
-                            <div class="card-actions">
-
-                                <form action="/move/{{ task.id }}"
-                                      method="POST">
-                                    <button class="move-button"
-                                            type="submit"
-                                            title="Move to Done">
-                                        →
-                                    </button>
-                                </form>
-
-                                <form action="/delete/{{ task.id }}"
-                                      method="POST">
-                                    <button class="delete-button"
-                                            type="submit">
-                                        ✕
-                                    </button>
-                                </form>
-
-                            </div>
-
-                        </div>
-
-                    </article>
-
-                {% else %}
-
-                    <div class="empty-column">
-                        <span>＋</span>
-                        <p>No tasks yet</p>
                     </div>
 
-                {% endfor %}
 
-            </div>
-        </section>
+                    <!-- TASK LIST -->
+                    <div class="task-list">
 
+                        {% for task in columns[status] %}
 
-        <!-- DONE COLUMN -->
-        <section class="column">
+                            {% include "partials/_task_card.html" %}
 
-            <div class="column-heading">
-                <div class="column-title">
-                    <span class="column-dot done-dot"></span>
-                    <h2>Done</h2>
-                </div>
+                        {% else %}
 
-                <span class="column-count">
-                    {{ columns["Done"]|length }}
-                </span>
-            </div>
-
-            <div class="task-list">
-
-                {% for task in columns["Done"] %}
-
-                    <article class="task-card green-card">
-
-                        <div class="card-top">
-                            <h3>{{ task.title }}</h3>
-                        </div>
-
-                        <p class="task-description">
-                            {{ task.description or "No description added." }}
-                        </p>
-
-                        <div class="card-footer">
-
-                            <span class="priority {{ task.priority|lower }}">
-                                {{ task.priority }}
-                            </span>
-
-                            <div class="card-actions">
-
-                                <form action="/move/{{ task.id }}"
-                                      method="POST">
-                                    <button class="move-button"
-                                            type="submit"
-                                            title="Move back to To Do">
-                                        ↶
-                                    </button>
-                                </form>
-
-                                <form action="/delete/{{ task.id }}"
-                                      method="POST">
-                                    <button class="delete-button"
-                                            type="submit">
-                                        ✕
-                                    </button>
-                                </form>
-
+                            <!-- EMPTY COLUMN -->
+                            <div class="empty-column">
+                                <span>＋</span>
+                                <p>{{ empty_message }}</p>
                             </div>
 
-                        </div>
+                        {% endfor %}
 
-                    </article>
-
-                {% else %}
-
-                    <div class="empty-column">
-                        <span>＋</span>
-                        <p>No completed tasks yet</p>
                     </div>
 
-                {% endfor %}
+                </section>
 
-            </div>
-        </section>
+            {% endfor %}
 
-    </main>
-
-    <footer>
-        Smart Task Manager · Powered by Redis
-    </footer>
-
-</div>
+        </main>
 
 
-<script>
+        <!-- FOOTER -->
+        <footer>
+            Smart Task Manager · Powered by Redis
+        </footer>
 
-    function toggleForm() {
+    </div>
 
-        const form = document.getElementById("addTaskForm");
-        const buttonText = document.getElementById("buttonText");
-        const buttonIcon = document.getElementById("buttonIcon");
 
-        form.hidden = !form.hidden;
-
-        if (form.hidden) {
-            buttonText.textContent = "Add Task";
-            buttonIcon.textContent = "+";
-        } else {
-            buttonText.textContent = "Close";
-            buttonIcon.textContent = "✕";
-
-            document.getElementById("title").focus();
-        }
-    }
-
-</script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 
 </body>
 </html>

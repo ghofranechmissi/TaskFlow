@@ -1,0 +1,160 @@
+<article class="task-card {{ card_class }}"
+         id="task-{{ task.id }}">
+
+    <!-- TASK INFORMATION -->
+    <div class="card-top">
+        <h3>{{ task.title }}</h3>
+    </div>
+
+    <p class="task-description">
+        {{ task.description or "No description added." }}
+    </p>
+
+
+    <!-- TASK FOOTER -->
+    <div class="card-footer">
+
+        <span class="priority {{ task.priority|lower }}">
+            {{ task.priority }}
+        </span>
+
+        <div class="card-actions">
+
+            <!-- MOVE -->
+            <form
+                action="/move/{{ task.id }}"
+                method="POST">
+
+                <button
+                    type="submit"
+                    class="move-button"
+                    title="Move task"
+                    aria-label="Move {{ task.title }}">
+                    {{ move_icon }}
+                </button>
+
+            </form>
+
+
+            <!-- EDIT -->
+            <button
+                type="button"
+                class="edit-button"
+                title="Edit task"
+                aria-label="Edit {{ task.title }}"
+                onclick="toggleEditForm('{{ task.id }}')">
+
+                ✎
+
+            </button>
+
+
+            <!-- DELETE -->
+            <form
+                action="/delete/{{ task.id }}"
+                method="POST"  
+                onsubmit="return confirm('Delete this task?')">
+
+                <button
+                    type="submit"
+                    class="delete-button"
+                    title="Delete task"
+                    aria-label="Delete {{ task.title }}">
+                    ✕
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- EDIT FORM -->
+    <section
+        class="edit-section"
+        id="editForm-{{ task.id }}"
+        hidden>
+
+        <div class="form-heading">
+
+            <div>
+                <h2>Edit Task</h2>
+                <p>Update your task details.</p>
+            </div>
+
+        </div>
+
+        <form
+            action="/edit/{{ task.id }}"
+            method="POST">
+
+            <label for="title-{{ task.id }}">
+                Task title
+            </label>
+
+            <input
+                type="text"
+                id="title-{{ task.id }}"
+                name="title"
+                value="{{ task.title }}"
+                required
+            >
+
+            <label for="description-{{ task.id }}">
+                Description
+            </label>
+
+            <textarea
+                id="description-{{ task.id }}"
+                name="description">{{ task.description }}</textarea>
+
+            <label for="priority-{{ task.id }}">
+                Priority
+            </label>
+
+            <select
+                name="priority"
+                id="priority-{{ task.id }}">
+
+                <option value="High"
+                    {% if task.priority == "High" %}selected{% endif %}>
+                    High
+                </option>
+
+                <option value="Medium"
+                    {% if task.priority == "Medium" %}selected{% endif %}>
+                    Medium
+                </option>
+
+                <option value="Low"
+                    {% if task.priority == "Low" %}selected{% endif %}>
+                    Low
+                </option>
+
+            </select>
+
+
+            <!-- SAVE AND CANCEL -->
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="save-button">
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    class="cancel-button"
+                    onclick="toggleEditForm('{{ task.id }}')">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</article>

@@ -1,0 +1,242 @@
+/* =====================================
+   BUTTONS
+===================================== */
+
+.add-button,
+.submit-button {
+    color: var(--white);
+    background: var(--primary);
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.add-button {
+    padding: 12px 19px;
+    font-size: 14px;
+}
+
+.submit-button {
+    width: 100%;
+    padding: 12px;
+}
+
+.add-button:hover,
+.submit-button:hover {
+    background: var(--primary-dark);
+}
+
+.close-button {
+    height: 35px;
+    padding: 8px 12px;
+    color: #64748b;
+    background: #f1f4f7;
+    border: none;
+    border-radius: 7px;
+}
+
+.card-actions button {
+    width: 29px;
+    height: 29px;
+    border: none;
+    border-radius: 7px;
+    background: var(--white);
+    font-size: 15px;
+}
+
+.move-button {
+    color: var(--primary);
+}
+
+.delete-button {
+    color: var(--danger);
+}
+
+.close-button:hover,
+.card-actions button:hover {
+    filter: brightness(0.95);
+}
+
+/* =====================================
+   ADD TASK FORM
+===================================== */
+
+.add-section {
+    margin-bottom: 30px;
+    padding: 25px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 4px 15px rgba(40, 60, 80, 0.05);
+}
+
+.add-section[hidden] {
+    display: none;
+}
+
+.form-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.form-heading h2 {
+    margin-bottom: 5px;
+    font-size: 19px;
+}
+
+.form-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.add-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.add-section input,
+.add-section textarea,
+.add-section select {
+    width: 100%;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #e1e8ef;
+    border-radius: 8px;
+    background: var(--white);
+    font-size: 14px;
+}
+
+.add-section textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.add-section input:focus,
+.add-section textarea:focus,
+.add-section select:focus {
+    outline: 2px solid #b7d3f0;
+    border-color: var(--primary);
+}
+
+/* =====================================
+   EDIT TASK FORM
+===================================== */
+
+.edit-section {
+    margin-top: 18px;
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    animation: editSlideIn 0.2s ease;
+}
+
+.edit-section[hidden] {
+    display: none;
+}
+
+.edit-section .form-heading {
+    margin-bottom: 17px;
+}
+
+.edit-section .form-heading h2 {
+    font-size: 17px;
+}
+
+.edit-section label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.edit-section input,
+.edit-section textarea,
+.edit-section select {
+    width: 100%;
+    margin-bottom: 13px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    font-size: 13px;
+}
+
+.edit-section textarea {
+    min-height: 65px;
+    resize: vertical;
+}
+
+.edit-section input:focus,
+.edit-section textarea:focus,
+.edit-section select:focus {
+    outline: 2px solid #b7d3f0;
+    border-color: var(--primary);
+}
+
+/* SAVE AND CANCEL BUTTONS */
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.save-button,
+.cancel-button {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.save-button {
+    color: var(--white);
+    background: var(--primary);
+}
+
+.save-button:hover {
+    background: var(--primary-dark);
+}
+
+.cancel-button {
+    color: #64748b;
+    background: #edf1f5;
+}
+
+.cancel-button:hover {
+    background: #e0e6ec;
+}
+
+/* EDIT BUTTON */
+
+.edit-button {
+    color: #528c73;
+    background: var(--white);
+}
+
+.edit-button:hover {
+    background: #e0f5e9 !important;
+}
+
+/* EDIT FORM ANIMATION */
+
+@keyframes editSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

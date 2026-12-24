@@ -1,0 +1,94 @@
+/* =====================================
+   MAIN LAYOUT
+===================================== */
+
+.dashboard {
+    max-width: 1250px;
+    margin: auto;
+    padding: 28px 35px;
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(40, 60, 80, 0.07);
+}
+
+/* =====================================
+   TOP NAVIGATION
+===================================== */
+
+.topbar,
+.topbar-right,
+.brand {
+    display: flex;
+    align-items: center;
+}
+
+.topbar {
+    justify-content: space-between;
+    padding-bottom: 23px;
+    border-bottom: 1px solid #e7edf2;
+}
+
+.brand {
+    gap: 10px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.brand-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    color: var(--white);
+    background: #6497d0;
+    border-radius: 9px;
+}
+
+.topbar-right {
+    gap: 22px;
+}
+
+.workspace-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =====================================
+   PAGE HEADING
+===================================== */
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+}
+
+.page-heading h1 {
+    margin-bottom: 7px;
+    font-size: 25px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.task-count {
+    padding: 9px 14px;
+    color: var(--primary);
+    background: #eaf2fb;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    padding-top: 35px;
+    color: #9aa6b3;
+    font-size: 12px;
+    text-align: center;
+}

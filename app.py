@@ -5,6 +5,11 @@ import uuid
 
 app = Flask(__name__)
 
+
+# =====================================
+# CONFIGURATION
+# =====================================
+
 PRIORITY_SCORES = {
     "High": 1,
     "Medium": 2,
@@ -14,8 +19,13 @@ PRIORITY_SCORES = {
 STATUSES = ["To Do", "In Progress", "Done"]
 
 
+# =====================================
+# HOME PAGE
+# =====================================
+
 @app.route("/")
 def index():
+
     task_ids = r.zrange("tasks:priority", 0, -1)
 
     columns = {
@@ -25,27 +35,29 @@ def index():
     }
 
     for task_id in task_ids:
-        task = r.hgetall(f"task:{task_id}")
+
+        key = f"task:{task_id}"
+        task = r.hgetall(key)
 
         if not task:
             continue
 
-        # Support tasks created with the previous version
+        # Support previous status names
         old_status = task.get("status", "To Do")
 
-        if old_status == "Pending":
-            status = "To Do"
-        elif old_status == "Completed":
-            status = "Done"
-        else:
-            status = old_status
+        status_mapping = {
+            "Pending": "To Do",
+            "Completed": "Done"
+        }
+
+        status = status_mapping.get(old_status, old_status)
 
         if status not in STATUSES:
             status = "To Do"
 
-        # Update old status format in Redis
+        # Update old status format
         if old_status != status:
-            r.hset(f"task:{task_id}", "status", status)
+            r.hset(key, "status", status)
 
         task["id"] = task_id
         task["status"] = status
@@ -55,8 +67,13 @@ def index():
     return render_template("index.html", columns=columns)
 
 
+# =====================================
+# CREATE TASK
+# =====================================
+
 @app.route("/add", methods=["POST"])
 def add_task():
+
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
     priority = request.form.get("priority", "Medium")
@@ -66,7 +83,7 @@ def add_task():
 
     task_id = uuid.uuid4().hex[:8]
 
-    # Redis Hash: store task information
+    # Store task information in a Redis Hash
     r.hset(
         f"task:{task_id}",
         mapping={
@@ -77,7 +94,7 @@ def add_task():
         }
     )
 
-    # Redis Sorted Set: organize tasks by priority
+    # Store task ID and priority score in a Sorted Set
     r.zadd(
         "tasks:priority",
         {task_id: PRIORITY_SCORES[priority]}
@@ -86,14 +103,59 @@ def add_task():
     return redirect(url_for("index"))
 
 
+# =====================================
+# UPDATE TASK
+# =====================================
+
+@app.route("/edit/<task_id>", methods=["POST"])
+def edit_task(task_id):
+
+    key = f"task:{task_id}"
+
+    if not r.exists(key):
+        return redirect(url_for("index"))
+
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    priority = request.form.get("priority", "Medium")
+
+    if not title or priority not in PRIORITY_SCORES:
+        return redirect(url_for("index"))
+
+    # Update task information in the Redis Hash
+    r.hset(
+        key,
+        mapping={
+            "title": title,
+            "description": description,
+            "priority": priority
+        }
+    )
+
+    # Update priority score in the Sorted Set
+    r.zadd(
+        "tasks:priority",
+        {task_id: PRIORITY_SCORES[priority]}
+    )
+
+    return redirect(url_for("index"))
+
+
+# =====================================
+# MOVE TASK
+# =====================================
+
 @app.route("/move/<task_id>", methods=["POST"])
 def move_task(task_id):
+
     key = f"task:{task_id}"
 
     if r.exists(key):
+
         current_status = r.hget(key, "status")
 
         if current_status in STATUSES:
+
             current_index = STATUSES.index(current_status)
             next_index = (current_index + 1) % len(STATUSES)
 
@@ -104,13 +166,22 @@ def move_task(task_id):
     return redirect(url_for("index"))
 
 
+# =====================================
+# DELETE TASK
+# =====================================
+
 @app.route("/delete/<task_id>", methods=["POST"])
 def delete_task(task_id):
+
     r.delete(f"task:{task_id}")
     r.zrem("tasks:priority", task_id)
 
     return redirect(url_for("index"))
 
+
+# =====================================
+# RUN APPLICATION
+# =====================================
 
 if __name__ == "__main__":
     app.run(debug=True)

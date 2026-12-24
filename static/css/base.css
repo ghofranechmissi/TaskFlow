@@ -1,0 +1,49 @@
+/* =====================================
+   VARIABLES & RESET
+===================================== */
+
+:root {
+    --primary: #568bc8;
+    --primary-dark: #3974b4;
+
+    --background: #eaf0f5;
+    --surface: #f8fafc;
+    --white: #ffffff;
+
+    --text: #26374a;
+    --muted: #8794a3;
+    --border: #e5ebf1;
+
+    --todo-bg: #eaf3fc;
+    --progress-bg: #fff5cf;
+    --done-bg: #e0f5e9;
+
+    --danger: #bd6666;
+
+    --radius: 10px;
+    --shadow: 0 5px 15px rgba(40, 60, 80, 0.07);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    padding: 35px 24px;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
