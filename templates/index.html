@@ -16,6 +16,8 @@
 
 <body>
 
+    {% include "partials/_messages.html" %}
+
     <div class="dashboard">
 
         <!-- HEADER -->
@@ -131,6 +133,8 @@
 
     </div>
 
+
+    {% include "partials/_delete_dialog.html" %}
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 

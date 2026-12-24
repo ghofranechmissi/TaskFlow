@@ -1,9 +1,15 @@
-
-from flask import Flask, render_template, request, redirect, url_for
-from redis_client import r
+import os
 import uuid
 
+from flask import Flask, flash, redirect, render_template, request, url_for
+
+from redis_client import r
+
 app = Flask(__name__)
+
+# Flask needs a secret key to use flash() messages.
+# Set the SECRET_KEY environment variable before putting the app online.
+app.secret_key = os.environ.get("SECRET_KEY", "dev-only-secret-key")
 
 
 # =====================================
@@ -79,6 +85,7 @@ def add_task():
     priority = request.form.get("priority", "Medium")
 
     if not title or priority not in PRIORITY_SCORES:
+        flash("Please enter a title and a valid priority.", "error")
         return redirect(url_for("index"))
 
     task_id = uuid.uuid4().hex[:8]
@@ -100,6 +107,8 @@ def add_task():
         {task_id: PRIORITY_SCORES[priority]}
     )
 
+    flash("Task created", "success")
+
     return redirect(url_for("index"))
 
 
@@ -113,6 +122,7 @@ def edit_task(task_id):
     key = f"task:{task_id}"
 
     if not r.exists(key):
+        flash("That task no longer exists.", "error")
         return redirect(url_for("index"))
 
     title = request.form.get("title", "").strip()
@@ -120,6 +130,7 @@ def edit_task(task_id):
     priority = request.form.get("priority", "Medium")
 
     if not title or priority not in PRIORITY_SCORES:
+        flash("Please enter a title and a valid priority.", "error")
         return redirect(url_for("index"))
 
     # Update task information in the Redis Hash
@@ -137,6 +148,8 @@ def edit_task(task_id):
         "tasks:priority",
         {task_id: PRIORITY_SCORES[priority]}
     )
+
+    flash("Task updated", "success")
 
     return redirect(url_for("index"))
 
@@ -173,8 +186,11 @@ def move_task(task_id):
 @app.route("/delete/<task_id>", methods=["POST"])
 def delete_task(task_id):
 
-    r.delete(f"task:{task_id}")
+    deleted = r.delete(f"task:{task_id}")
     r.zrem("tasks:priority", task_id)
+
+    if deleted:
+        flash("Task deleted", "success")
 
     return redirect(url_for("index"))
 

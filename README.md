@@ -1,67 +1,97 @@
 # TaskFlow
 
-A simple Kanban task manager built with Flask and Redis. Create tasks, set their priority, and move them from **To Do** to **In Progress** to **Done**.
+A simple Kanban task manager built with Flask and Redis.
+
+![TaskFlow board](docs/screenshot.png)
 
 ## Features
 
-- Add, edit, move and delete tasks
-- Three columns with a task count for each
-- High, Medium and Low priorities
-- Confirmation popup before a task is deleted
-- Feedback messages after creating or deleting a task
-- Responsive layout for desktop, tablet and phone
+- Create, edit and delete tasks
+- Move tasks through **To Do**, **In Progress** and **Done**
+- Set a priority (High, Medium or Low); each column is sorted by priority
+- Confirmation before a task is deleted
+- Feedback messages after each change
+- Works on desktop, tablet and phone
 
 ## Built with
 
 - Python and Flask
-- Redis for storing tasks
-- HTML (Jinja templates), CSS and JavaScript
+- Redis, running in Docker
+- HTML, CSS and JavaScript
 
 ## Getting started
 
-You need Python 3 and a running Redis server. The Redis connection is set up in `redis_client.py`.
+You need [Python 3](https://www.python.org/downloads/) and
+[Docker](https://www.docker.com/).
 
-1. Open a terminal in the project folder and create a virtual environment:
+Run these commands in the project folder.
 
-   ```bash
-   python -m venv .venv
-   ```
+**1. Start Redis**
 
-2. Activate it:
+```bash
+docker run -d --name taskflow-redis -p 6379:6379 redis
+```
 
-   ```bash
-   # Windows
-   .venv\Scripts\activate
+If you already created this container, use `docker start taskflow-redis`.
 
-   # macOS / Linux
-   source .venv/bin/activate
-   ```
+**2. Create and activate a virtual environment**
 
-3. Install the dependencies:
+Windows (PowerShell):
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-4. Start the app:
+macOS or Linux:
 
-   ```bash
-   flask run
-   ```
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-5. Open <http://127.0.0.1:5000> in your browser.
+**3. Install the packages**
+
+```bash
+pip install -r requirements.txt
+```
+
+**4. Run the app**
+
+```bash
+python app.py
+```
+
+Open <http://127.0.0.1:5000> in your browser.
+
+## Configuration
+
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Signs the session used by feedback messages. A development value is used if it is not set. |
+
+The app runs in Flask's debug mode, which is for local development only. Before
+putting it online, set your own `SECRET_KEY` and turn debug mode off.
+
+## How data is stored in Redis
+
+| Key | Type | Contents |
+|---|---|---|
+| `task:<id>` | Hash | Title, description, priority and status |
+| `tasks:priority` | Sorted set | Task IDs, scored by priority (High = 1, Medium = 2, Low = 3) |
 
 ## Project structure
 
-```text
+```
 TaskFlow/
-├── app.py                 # Flask routes
-├── redis_client.py        # Redis connection
-├── requirements.txt       # Python dependencies
+├── app.py                 Routes and task logic
+├── redis_client.py        Redis connection
+├── requirements.txt
+├── docs/                  README screenshot
 ├── static/
-│   ├── css/               # Styles, split by purpose
-│   └── js/main.js         # Forms, delete popup, messages
+│   ├── css/               Styles, split by purpose
+│   └── js/main.js         Forms, delete dialog, messages
 └── templates/
-    ├── index.html         # Main page
-    └── partials/          # Reusable pieces of the page
+    ├── index.html         Main page
+    └── partials/          Reusable parts of the page
 ```

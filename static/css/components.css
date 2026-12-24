@@ -1,5 +1,5 @@
 /* =====================================
-   BUTTONS
+   1. BUTTONS
 ===================================== */
 
 .add-button,
@@ -59,7 +59,7 @@
 }
 
 /* =====================================
-   ADD TASK FORM
+   2. ADD TASK FORM
 ===================================== */
 
 .add-section {
@@ -123,7 +123,7 @@
 }
 
 /* =====================================
-   EDIT TASK FORM
+   3. EDIT TASK FORM
 ===================================== */
 
 .edit-section {
@@ -239,4 +239,119 @@
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* =====================================
+   4. DELETE CONFIRMATION
+===================================== */
+
+.delete-dialog {
+    width: min(400px, calc(100% - 32px));
+    margin: auto;
+    padding: 26px;
+    color: var(--text);
+    background: var(--white);
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(40, 60, 80, 0.25);
+}
+
+.delete-dialog[open] {
+    animation: editSlideIn 0.2s ease;
+}
+
+.delete-dialog::backdrop {
+    background: rgba(38, 55, 74, 0.45);
+}
+
+.delete-dialog h2 {
+    margin-bottom: 8px;
+    font-size: 19px;
+}
+
+.delete-dialog p {
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.delete-dialog strong {
+    color: var(--text);
+}
+
+.confirm-delete-button {
+    flex: 1;
+    padding: 10px 12px;
+    color: var(--white);
+    background: #b45555;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s;
+}
+
+.confirm-delete-button:hover {
+    background: #994343;
+}
+
+/* =====================================
+   5. FEEDBACK MESSAGES
+===================================== */
+
+.messages {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+    display: grid;
+    gap: 10px;
+    width: min(320px, calc(100% - 40px));
+}
+
+.message {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px 15px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 30px rgba(40, 60, 80, 0.16);
+    font-size: 14px;
+    font-weight: 600;
+    animation: editSlideIn 0.2s ease;
+}
+
+.message p {
+    flex: 1;
+}
+
+.message-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 13px;
+}
+
+.message.success .message-icon {
+    color: #347b55;
+    background: #ccebd8;
+}
+
+.message.error .message-icon {
+    color: #ae4b4b;
+    background: #fbdede;
+}
+
+.message-close {
+    padding: 4px 6px;
+    color: #64748b;
+    background: none;
+    border: none;
 }

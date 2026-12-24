@@ -1,5 +1,5 @@
 /* =====================================
-   RESPONSIVE DESIGN
+   1. RESPONSIVE DESIGN
 ===================================== */
 
 @media (max-width: 800px) {
@@ -42,7 +42,8 @@
     }
 
     .save-button,
-    .cancel-button {
+    .cancel-button,
+    .confirm-delete-button {
         width: 100%;
     }
 }

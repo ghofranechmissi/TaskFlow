@@ -51,9 +51,10 @@
 
             <!-- DELETE -->
             <form
+                class="delete-form"
+                data-task-title="{{ task.title }}"
                 action="/delete/{{ task.id }}"
-                method="POST"  
-                onsubmit="return confirm('Delete this task?')">
+                method="POST">
 
                 <button
                     type="submit"

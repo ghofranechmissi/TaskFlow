@@ -1,0 +1,25 @@
+<!-- FEEDBACK MESSAGES -->
+<div class="messages" role="status">
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+
+        <div class="message {{ category }}">
+
+            <span class="message-icon" aria-hidden="true">
+                {{ "!" if category == "error" else "✓" }}
+            </span>
+
+            <p>{{ message }}</p>
+
+            <button
+                type="button"
+                class="message-close"
+                aria-label="Close message">
+                ✕
+            </button>
+
+        </div>
+
+    {% endfor %}
+
+</div>
