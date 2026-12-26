@@ -9,6 +9,7 @@ A simple Kanban task manager built with Flask and Redis.
 - Create, edit and delete tasks
 - Move tasks through **To Do**, **In Progress** and **Done**
 - Set a priority (High, Medium or Low); each column is sorted by priority
+- Give each task a category (Study, Work, Personal or Project) and filter the board
 - Confirmation before a task is deleted
 - Feedback messages after each change
 - Works on desktop, tablet and phone
@@ -77,26 +78,22 @@ putting it online, set your own `SECRET_KEY` and turn debug mode off.
 
 | Key | Type | Contents |
 |---|---|---|
-| `task:<id>` | Hash | Title, description, priority and status |
+| `task:<id>` | Hash | Title, description, priority, category and status |
 | `tasks:priority` | Sorted set | Task IDs, scored by priority (High = 1, Medium = 2, Low = 3) |
+| `tasks:category:<name>` | Set | IDs of the tasks in that category |
 
 ## Project structure
 
 ```
 TaskFlow/
-├── app.py                      routes Flask et commandes Redis
-├── redis_client.py             connexion à Redis (localhost:6379)
-├── requirements.txt            flask, redis
-├── README.md                   installation et utilisation
-├── docs/                       capture du README
-├── templates/
-│   ├── index.html              page principale, les 3 colonnes
-│   └── partials/
-│       ├── _add_task_form.html     formulaire de création
-│       ├── _task_card.html         carte d'une tâche et modification
-│       ├── _delete_dialog.html     confirmation de suppression
-│       └── _messages.html          messages de succès ou d'erreur
-└── static/
-    ├── css/                    base, layout, components, board, responsive
-    └── js/main.js              formulaires, suppression, messages
+├── app.py                 Routes and task logic
+├── redis_client.py        Redis connection
+├── requirements.txt
+├── docs/                  README screenshot
+├── static/
+│   ├── css/               Styles, split by purpose
+│   └── js/main.js         Forms, delete dialog, messages
+└── templates/
+    ├── index.html         Main page
+    └── partials/          Reusable parts of the page
 ```

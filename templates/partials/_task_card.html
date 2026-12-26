@@ -14,15 +14,27 @@
     <!-- TASK FOOTER -->
     <div class="card-footer">
 
-        <span class="priority {{ task.priority|lower }}">
-            {{ task.priority }}
-        </span>
+        <div class="card-tags">
+
+            <span class="priority {{ task.priority|lower }}">
+                {{ task.priority }}
+            </span>
+
+            {% if task.category %}
+                {% set category = task.category %}
+                <span class="category {{ category|lower }}">
+                    {% include "partials/_category_icon.html" %}
+                    {{ category }}
+                </span>
+            {% endif %}
+
+        </div>
 
         <div class="card-actions">
 
             <!-- MOVE -->
             <form
-                action="/move/{{ task.id }}"
+                action="{{ url_for('move_task', task_id=task.id, category=selected) }}"
                 method="POST">
 
                 <button
@@ -53,7 +65,7 @@
             <form
                 class="delete-form"
                 data-task-title="{{ task.title }}"
-                action="/delete/{{ task.id }}"
+                action="{{ url_for('delete_task', task_id=task.id, category=selected) }}"
                 method="POST">
 
                 <button
@@ -87,7 +99,7 @@
         </div>
 
         <form
-            action="/edit/{{ task.id }}"
+            action="{{ url_for('edit_task', task_id=task.id, category=selected) }}"
             method="POST">
 
             <label for="title-{{ task.id }}">
@@ -132,6 +144,29 @@
                     {% if task.priority == "Low" %}selected{% endif %}>
                     Low
                 </option>
+
+            </select>
+
+
+            <label for="category-{{ task.id }}">
+                Category
+            </label>
+
+            <select
+                name="category"
+                id="category-{{ task.id }}"
+                required>
+
+                {% if not task.category %}
+                    <option value="" selected disabled>Choose a category</option>
+                {% endif %}
+
+                {% for category in categories %}
+                    <option value="{{ category }}"
+                        {% if task.category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
 
             </select>
 

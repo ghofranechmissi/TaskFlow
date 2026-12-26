@@ -62,14 +62,33 @@
                 <p>Organize your work and keep moving forward.</p>
             </div>
 
-            <div class="task-count">
-                {{ total_tasks }} tasks
-            </div>
+            
 
         </section>
 
 
         {% include "partials/_add_task_form.html" %}
+
+
+        <!-- CATEGORY FILTER -->
+        <nav class="category-filter" aria-label="Filter by category">
+
+            <a href="/" {% if not selected %}class="active" aria-current="page"{% endif %}>
+                All <span>{{ all_count }}</span>
+            </a>
+
+            {% for category in categories %}
+
+                <a href="/?category={{ category }}"
+                   class="{{ category|lower }} {% if selected == category %}active{% endif %}"
+                   {% if selected == category %}aria-current="page"{% endif %}>
+                    {% include "partials/_category_icon.html" %}
+                    {{ category }} <span>{{ category_counts[category] }}</span>
+                </a>
+
+            {% endfor %}
+
+        </nav>
 
 
         <!-- KANBAN BOARD -->

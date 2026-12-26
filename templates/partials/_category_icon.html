@@ -1,0 +1,16 @@
+<!-- CATEGORY ICON -->
+<svg class="category-icon" viewBox="0 0 24 24" aria-hidden="true">
+    {% if category == "Study" %}
+        <!-- Graduation cap -->
+        <path d="M2 9l10-5 10 5-10 5z M6 11v5c3 3 9 3 12 0v-5 M22 9v6"/>
+    {% elif category == "Work" %}
+        <!-- Briefcase -->
+        <path d="M3 8h18v12H3z M8 8V4h8v4 M3 13h18"/>
+    {% elif category == "Personal" %}
+        <!-- Person -->
+        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-8 16-8 16 0"/>
+    {% elif category == "Project" %}
+        <!-- Folder -->
+        <path d="M3 5h6l2 3h10v12H3z"/>
+    {% endif %}
+</svg>

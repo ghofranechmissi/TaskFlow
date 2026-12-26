@@ -24,6 +24,13 @@ PRIORITY_SCORES = {
 
 STATUSES = ["To Do", "In Progress", "Done"]
 
+CATEGORIES = ["Study", "Work", "Personal", "Project"]
+
+
+# Go back to the board and keep the category filter
+def back_to_board():
+    return redirect(url_for("index", category=request.args.get("category")))
+
 
 # =====================================
 # HOME PAGE
@@ -33,6 +40,21 @@ STATUSES = ["To Do", "In Progress", "Done"]
 def index():
 
     task_ids = r.zrange("tasks:priority", 0, -1)
+
+    # Keep only the tasks of the selected category (Redis Set)
+    selected = request.args.get("category")
+
+    if selected in CATEGORIES:
+        ids_in_category = r.smembers(f"tasks:category:{selected}")
+        task_ids = [i for i in task_ids if i in ids_in_category]
+    else:
+        selected = None
+
+    # Number of tasks in each category
+    category_counts = {
+        category: r.scard(f"tasks:category:{category}")
+        for category in CATEGORIES
+    }
 
     columns = {
         "To Do": [],
@@ -70,7 +92,14 @@ def index():
 
         columns[status].append(task)
 
-    return render_template("index.html", columns=columns)
+    return render_template(
+        "index.html",
+        columns=columns,
+        categories=CATEGORIES,
+        category_counts=category_counts,
+        all_count=r.zcard("tasks:priority"),
+        selected=selected
+    )
 
 
 # =====================================
@@ -83,10 +112,12 @@ def add_task():
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
     priority = request.form.get("priority", "Medium")
+    category = request.form.get("category")
 
-    if not title or priority not in PRIORITY_SCORES:
-        flash("Please enter a title and a valid priority.", "error")
-        return redirect(url_for("index"))
+    if (not title or priority not in PRIORITY_SCORES
+            or category not in CATEGORIES):
+        flash("Please enter a title, a priority and a category.", "error")
+        return back_to_board()
 
     task_id = uuid.uuid4().hex[:8]
 
@@ -97,6 +128,7 @@ def add_task():
             "title": title,
             "description": description,
             "priority": priority,
+            "category": category,
             "status": "To Do"
         }
     )
@@ -106,6 +138,9 @@ def add_task():
         "tasks:priority",
         {task_id: PRIORITY_SCORES[priority]}
     )
+
+    # Add the task ID to the Set of its category
+    r.sadd(f"tasks:category:{category}", task_id)
 
     flash("Task created", "success")
 
@@ -123,15 +158,19 @@ def edit_task(task_id):
 
     if not r.exists(key):
         flash("That task no longer exists.", "error")
-        return redirect(url_for("index"))
+        return back_to_board()
 
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
     priority = request.form.get("priority", "Medium")
+    category = request.form.get("category")
 
-    if not title or priority not in PRIORITY_SCORES:
-        flash("Please enter a title and a valid priority.", "error")
-        return redirect(url_for("index"))
+    if (not title or priority not in PRIORITY_SCORES
+            or category not in CATEGORIES):
+        flash("Please enter a title, a priority and a category.", "error")
+        return back_to_board()
+
+    old_category = r.hget(key, "category")
 
     # Update task information in the Redis Hash
     r.hset(
@@ -139,7 +178,8 @@ def edit_task(task_id):
         mapping={
             "title": title,
             "description": description,
-            "priority": priority
+            "priority": priority,
+            "category": category
         }
     )
 
@@ -149,9 +189,15 @@ def edit_task(task_id):
         {task_id: PRIORITY_SCORES[priority]}
     )
 
+    # Move the task ID to the Set of its new category
+    if old_category != category:
+        r.srem(f"tasks:category:{old_category}", task_id)
+
+    r.sadd(f"tasks:category:{category}", task_id)
+
     flash("Task updated", "success")
 
-    return redirect(url_for("index"))
+    return back_to_board()
 
 
 # =====================================
@@ -176,7 +222,7 @@ def move_task(task_id):
 
             r.hset(key, "status", new_status)
 
-    return redirect(url_for("index"))
+    return back_to_board()
 
 
 # =====================================
@@ -186,13 +232,16 @@ def move_task(task_id):
 @app.route("/delete/<task_id>", methods=["POST"])
 def delete_task(task_id):
 
+    category = r.hget(f"task:{task_id}", "category")
+
     deleted = r.delete(f"task:{task_id}")
     r.zrem("tasks:priority", task_id)
+    r.srem(f"tasks:category:{category}", task_id)
 
     if deleted:
         flash("Task deleted", "success")
 
-    return redirect(url_for("index"))
+    return back_to_board()
 
 
 # =====================================

@@ -179,3 +179,115 @@
 .empty-column p {
     font-size: 12px;
 }
+
+/* =====================================
+   6. CATEGORIES
+===================================== */
+
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 26px;
+}
+
+.category-filter a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    color: #55657a;
+    background: #e9eef3;
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.category-filter a:hover {
+    background: #dde5ed;
+}
+
+.category-filter a.active {
+    color: var(--white);
+    background: var(--primary-dark);
+}
+
+.category-filter span {
+    font-weight: 650;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.category {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    color: #55657a;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.category-icon {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* One color per category: tag and filter button */
+
+.category.study,
+.category-filter .study {
+    color: #6440a8;
+    background: #e9e0fa;
+}
+
+.category.work,
+.category-filter .work {
+    color: #2b5a8c;
+    background: #cfe2f7;
+}
+
+.category.personal,
+.category-filter .personal {
+    color: #a8326f;
+    background: #fbdcec;
+}
+
+.category.project,
+.category-filter .project {
+    color: #0f6670;
+    background: #c9ecef;
+}
+
+/* Selected filter button: same color, filled */
+
+.category-filter .study.active {
+    color: var(--white);
+    background: #6440a8;
+}
+
+.category-filter .work.active {
+    color: var(--white);
+    background: #2b5a8c;
+}
+
+.category-filter .personal.active {
+    color: var(--white);
+    background: #a8326f;
+}
+
+.category-filter .project.active {
+    color: var(--white);
+    background: #0f6670;
+}
