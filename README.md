@@ -84,14 +84,19 @@ putting it online, set your own `SECRET_KEY` and turn debug mode off.
 
 ```
 TaskFlow/
-├── app.py                 Routes and task logic
-├── redis_client.py        Redis connection
-├── requirements.txt
-├── docs/                  README screenshot
-├── static/
-│   ├── css/               Styles, split by purpose
-│   └── js/main.js         Forms, delete dialog, messages
-└── templates/
-    ├── index.html         Main page
-    └── partials/          Reusable parts of the page
+├── app.py                      routes Flask et commandes Redis
+├── redis_client.py             connexion à Redis (localhost:6379)
+├── requirements.txt            flask, redis
+├── README.md                   installation et utilisation
+├── docs/                       capture du README
+├── templates/
+│   ├── index.html              page principale, les 3 colonnes
+│   └── partials/
+│       ├── _add_task_form.html     formulaire de création
+│       ├── _task_card.html         carte d'une tâche et modification
+│       ├── _delete_dialog.html     confirmation de suppression
+│       └── _messages.html          messages de succès ou d'erreur
+└── static/
+    ├── css/                    base, layout, components, board, responsive
+    └── js/main.js              formulaires, suppression, messages
 ```
