@@ -8,6 +8,7 @@ r = redis.Redis(
 )
 
 # Test connection
+
 try:
     r.ping()
     print("Successfully connected to Redis!")
