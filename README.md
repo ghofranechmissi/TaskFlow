@@ -86,14 +86,29 @@ putting it online, set your own `SECRET_KEY` and turn debug mode off.
 
 ```
 TaskFlow/
-├── app.py                 Routes and task logic
-├── redis_client.py        Redis connection
-├── requirements.txt
-├── docs/                  README screenshot
+├── app.py                          Routes and task logic
+├── redis_client.py                 Redis connection
+├── requirements.txt                Python packages
+├── README.md                       Project guide
+├── .gitignore                      Files Git ignores
+├── .gitattributes                  Git settings
+├── docs/
+│   └── screenshot.png              README screenshot
 ├── static/
-│   ├── css/               Styles, split by purpose
-│   └── js/main.js         Forms, delete dialog, messages
+│   ├── css/
+│   │   ├── base.css                Colors and basic styles
+│   │   ├── layout.css              Page layout and header
+│   │   ├── components.css          Buttons, forms, messages, dialog
+│   │   ├── board.css               Columns, cards, categories
+│   │   └── responsive.css          Tablet and phone
+│   └── js/
+│       └── main.js                 Forms, delete dialog, messages
 └── templates/
-    ├── index.html         Main page
-    └── partials/          Reusable parts of the page
+    ├── index.html                  Main page
+    └── partials/
+        ├── _add_task_form.html     Form to create a task
+        ├── _category_icon.html     Icon of each category
+        ├── _delete_dialog.html     Delete confirmation
+        ├── _messages.html          Feedback messages
+        └── _task_card.html         Task card and edit form
 ```
